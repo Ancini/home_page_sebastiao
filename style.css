@@ -11,7 +11,7 @@ body {
     color: #333;
 }
 
-/* Espaço reservado para imagens vazias */
+/* Espaço reservado para imagens vazias (caso precise em algum lugar) */
 .placeholder-img {
     background-color: #cccccc;
     display: flex;
@@ -66,29 +66,26 @@ body {
 .slide-item {
     width: 20%; 
     display: flex;
-    flex-wrap: nowrap; /* Garante que eles NUNCA quebrem para a linha de baixo */
-    align-items: stretch; /* Força a imagem e o texto a terem exatamente a mesma altura */
+    flex-direction: column; /* Imagem em cima, texto embaixo */
     background: #fff;
 }
 
 .slide-img {
-    width: 40%;
-    height: 300px; /* Definir uma altura fixa ajuda a controlar o tamanho do banner */
+    width: 100%; /* Ocupa toda a largura do slide */
+    height: auto;
+    max-height: 400px; /* Evita que o banner passe dessa altura em telas grandes */
     object-fit: cover; 
     display: block;
 }
 
 .slide-content {
-    width: 60%;
-    padding: 25px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center; /* Centraliza o texto verticalmente ao lado da imagem */
+    width: 100%;
+    padding: 20px; /* Pequeno espaçamento interno ao redor do texto */
 }
 
 .slide-content h2 {
     font-size: 1.8rem;
-    margin-bottom: 15px;
+    margin-bottom: 10px; /* Margem sutil entre título e parágrafo */
 }
 
 .slide-content p {
@@ -155,6 +152,7 @@ body {
     width: 100px;
     height: 120px;
     margin-right: 15px;
+    object-fit: cover; /* Impede que os rostos fiquem esticados ou amassados */
 }
 
 .team-info h3 {
@@ -191,10 +189,12 @@ body {
     gap: 20px;
 }
 
-.logo-placeholder {
+.logo-colegio {
     width: 60px;
     height: 60px;
     border-radius: 50%;
+    object-fit: cover; 
+    border: 2px solid #fff; /* Cria a borda branca ao redor do brasão */
 }
 
 .contact-info p {
@@ -215,14 +215,8 @@ body {
     font-size: 0.95rem;
 }
 
-/* Responsividade Básica */
+/* Responsividade Básica (Celulares e Telas Menores) */
 @media (max-width: 768px) {
-    .slide-item {
-        flex-direction: column;
-    }
-    .slide-img, .slide-content {
-        width: 100%;
-    }
     .team-section {
         flex-direction: column;
     }
@@ -234,25 +228,4 @@ body {
     .footer-left {
         flex-direction: column;
     }
-}
-
-.avatar {
-    width: 100px;
-    height: 120px;
-    margin-right: 15px;
-    object-fit: cover; /* Garante que a foto preencha o espaço sem distorcer */
-}
-.logo-colegio {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    object-fit: cover; /* Garante que o brasão não fique distorcido */
-    border: 2px solid #fff; /* Opcional: adiciona uma bordinha branca como no protótipo */
-}
-
-.logo1{
-    width: 99%;
-    height: 50%;
-    margin: 2px;
-    justify-content: center;
 }
