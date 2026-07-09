@@ -80,7 +80,7 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    margin:auto;
+    margin:0px;
 }
 
 .slide-content h2 {
