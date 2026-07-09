@@ -64,14 +64,18 @@ body {
 }
 
 .slide-item {
-    width: 20%; /* Cada slide ocupa 1/5 do espaço */
+    width: 20%; 
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap; /* Garante que eles NUNCA quebrem para a linha de baixo */
+    align-items: stretch; /* Força a imagem e o texto a terem exatamente a mesma altura */
+    background: #fff;
 }
 
 .slide-img {
     width: 40%;
-    min-height: 250px;
+    height: 300px; /* Definir uma altura fixa ajuda a controlar o tamanho do banner */
+    object-fit: cover; 
+    display: block;
 }
 
 .slide-content {
@@ -79,8 +83,7 @@ body {
     padding: 25px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    margin:0px;
+    justify-content: center; /* Centraliza o texto verticalmente ao lado da imagem */
 }
 
 .slide-content h2 {
