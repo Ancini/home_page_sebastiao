@@ -2,8 +2,7 @@
 const path = require('node:path');
 const fs = require('node:fs');
 const Noticia = require('../models/Noticia');
-
-const UPLOADS = path.join(__dirname, '..', 'public', 'uploads');
+const { uploadsDir: UPLOADS } = require('../config/paths');
 
 function hoje() {
   return new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); // AAAA-MM-DD

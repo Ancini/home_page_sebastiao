@@ -1,12 +1,12 @@
 // Upload da imagem da notícia (salva em public/uploads)
-const path = require('node:path');
 const crypto = require('node:crypto');
 const multer = require('multer');
+const { uploadsDir } = require('../config/paths');
 
 const TIPOS = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
 
 const storage = multer.diskStorage({
-  destination: path.join(__dirname, '..', 'public', 'uploads'),
+  destination: uploadsDir,
   filename: (req, file, cb) => cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${TIPOS[file.mimetype]}`),
 });
 

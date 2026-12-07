@@ -7,9 +7,10 @@ const envPath = path.join(__dirname, '.env');
 if (fs.existsSync(envPath)) process.loadEnvFile(envPath);
 
 const express = require('express');
-const session = require('express-session');
+const cookieSession = require('cookie-session');
 const routes = require('./routes');
 const seed = require('./config/seed');
+const { uploadsDir } = require('./config/paths');
 const { csrf } = require('./middlewares/csrf');
 
 seed();
@@ -19,21 +20,29 @@ const PORT = Number(process.env.PORT) || 3000;
 const producao = process.env.NODE_ENV === 'production';
 
 if (!process.env.SESSION_SECRET) {
-  if (producao) throw new Error('Defina SESSION_SECRET no ambiente.');
-  console.warn('Aviso: SESSION_SECRET não definido; usando um segredo temporário.');
+  console.warn('Aviso: SESSION_SECRET não definido; usando um segredo temporário (o login do admin pode cair).');
 }
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
-if (producao) app.set('trust proxy', 1);
+app.set('trust proxy', 1);
 
+// Arquivos de public/ (no Vercel eles saem direto da CDN)
 app.use(express.static(path.join(__dirname, 'public')));
+// Imagens enviadas pelo painel
+app.get('/uploads/:arquivo', (req, res, next) => {
+  res.sendFile(path.basename(req.params.arquivo), { root: uploadsDir }, (err) => err && next());
+});
+
+// Sessão guardada num cookie assinado (funciona sem servidor fixo, como no Vercel)
 app.use(
-  session({
-    secret: process.env.SESSION_SECRET || require('node:crypto').randomBytes(32).toString('hex'),
-    resave: false,
-    saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: 'lax', secure: producao, maxAge: 1000 * 60 * 60 * 8 },
+  cookieSession({
+    name: 'ccm_sessao',
+    keys: [process.env.SESSION_SECRET || require('node:crypto').randomBytes(32).toString('hex')],
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: producao,
+    maxAge: 1000 * 60 * 60 * 8,
   })
 );
 app.use(csrf);
@@ -67,4 +76,9 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, () => console.log(`CCM Sebastião Paraná rodando em http://localhost:${PORT}`));
+// No Vercel o app é exportado; localmente (npm start) ele sobe o servidor
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`CCM Sebastião Paraná rodando em http://localhost:${PORT}`));
+}
+
+module.exports = app;

@@ -59,6 +59,20 @@ data/                     banco SQLite (gerado, fora do git)
 
 ## Publicação
 
-Precisa de um host que rode Node com disco persistente (ex.: Render, Railway ou uma VPS),
-porque o banco (`data/`) e as imagens enviadas (`public/uploads/`) ficam em arquivos.
-Defina `NODE_ENV=production`, `SESSION_SECRET`, `ADMIN_USER` e `ADMIN_PASSWORD` no ambiente.
+### Vercel
+
+O Vercel detecta o `server.js` (que exporta o app Express) sem configuração extra, e serve a
+pasta `public/` pela CDN. Em **Settings → Environment Variables** do projeto, crie:
+
+- `SESSION_SECRET`: um texto longo e aleatório
+- `ADMIN_USER` e `ADMIN_PASSWORD`: o login do painel
+
+**Atenção:** no Vercel só a pasta `/tmp` aceita gravação, e ela é apagada sempre que a função
+reinicia. Então as notícias criadas ou editadas pelo painel **somem depois de um tempo**, e o site
+volta para a notícia inicial. Para guardar de verdade, é preciso ligar um banco externo
+(ex.: Supabase ou Turso) e um armazenamento de imagens.
+
+### Servidor próprio
+
+Num host com disco persistente (Render com disco, Railway, VPS), tudo fica salvo em `data/` e
+`public/uploads/`. Defina `NODE_ENV=production` e as mesmas variáveis acima.
