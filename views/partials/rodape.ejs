@@ -1,0 +1,38 @@
+    </main>
+
+    <footer class="rodape" id="contato">
+        <div class="wrap rodape__grid">
+            <div class="rodape__marca">
+                <img src="/img/civico-militar.jpeg" alt="Brasão do CCM Sebastião Paraná" class="rodape__brasao">
+                <div>
+                    <strong>CCM Sebastião Paraná</strong>
+                    <p>Colégio Cívico-Militar · Rede Estadual do Paraná</p>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="rodape__titulo">Fale com a gente</h2>
+                <ul class="rodape__lista">
+                    <li><span aria-hidden="true">📞</span> <a href="https://api.whatsapp.com/send?phone=5546988295918" target="_blank" rel="noopener">(46) 98829-5918</a></li>
+                    <li><span aria-hidden="true">✉️</span> <a href="mailto:Sebastiaoparana@gmail.com">Sebastiaoparana@gmail.com</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h2 class="rodape__titulo">Onde estamos</h2>
+                <ul class="rodape__lista">
+                    <li><span aria-hidden="true">📍</span> <a href="https://www.google.com/maps/search/?api=1&query=rua+Benjamin+Constant+866+Santuario" target="_blank" rel="noopener">Rua Benjamin Constant, 866 · Santuário</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="rodape__base">
+            <div class="wrap rodape__base-wrap">
+                <span>© <%= new Date().getFullYear() %> CCM Sebastião Paraná</span>
+                <% if (!admin) { %><a href="/admin/login">Área do administrador</a><% } %>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/app.js" defer></script>
+</body>
+</html>

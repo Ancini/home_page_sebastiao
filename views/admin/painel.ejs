@@ -1,0 +1,63 @@
+<%- include('../partials/cabecalho') %>
+
+<section class="secao secao--tom">
+    <div class="wrap">
+        <div class="secao__topo">
+            <div>
+                <span class="sobretitulo">Painel do administrador</span>
+                <h1 class="secao__titulo">Notícias publicadas</h1>
+            </div>
+            <a href="/admin/noticias/nova" class="botao">+ Nova notícia</a>
+        </div>
+
+        <% if (mensagem) { %><div class="alerta alerta--ok" role="status"><%= mensagem %></div><% } %>
+
+        <% if (noticias.length) { %>
+        <div class="painel-cartao tabela-wrap">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th scope="col">Notícia</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Destaque</th>
+                        <th scope="col"><span class="sr">Ações</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% noticias.forEach((n) => { %>
+                    <tr>
+                        <td>
+                            <div class="tabela__noticia">
+                                <% if (n.imagem) { %><img src="<%= n.imagem %>" alt=""><% } else { %><span class="tabela__sem-img"></span><% } %>
+                                <div>
+                                    <a href="/noticias/<%= n.id %>" class="tabela__titulo"><%= n.titulo %></a>
+                                    <span class="tabela__resumo"><%= n.resumo %></span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="nowrap"><%= formatarData(n.publicado_em) %></td>
+                        <td><% if (n.destaque) { %><span class="selo selo--pequeno">Destaque</span><% } else { %>—<% } %></td>
+                        <td>
+                            <div class="acoes">
+                                <a href="/admin/noticias/<%= n.id %>/editar" class="botao botao--contorno botao--pequeno">Editar</a>
+                                <form action="/admin/noticias/<%= n.id %>/excluir" method="post" data-confirmar="Excluir a notícia &quot;<%= n.titulo %>&quot;? Essa ação não pode ser desfeita.">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="botao botao--perigo botao--pequeno">Excluir</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <% } else { %>
+        <div class="painel-cartao vazio">
+            <p>Nenhuma notícia ainda.</p>
+            <a href="/admin/noticias/nova" class="botao">Publicar a primeira</a>
+        </div>
+        <% } %>
+    </div>
+</section>
+
+<%- include('../partials/rodape') %>
