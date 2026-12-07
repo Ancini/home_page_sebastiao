@@ -13,7 +13,16 @@ const seed = require('./config/seed');
 const { uploadsDir } = require('./config/paths');
 const { csrf } = require('./middlewares/csrf');
 
-seed();
+// Dados iniciais: roda uma vez; se falhar (ex.: banco fora do ar), tenta de novo no próximo acesso
+let preparo = null;
+function prepararDados() {
+  preparo ??= seed().catch((e) => {
+    console.error('Falha ao preparar os dados iniciais:', e.message);
+    preparo = null;
+  });
+  return preparo;
+}
+prepararDados();
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -46,6 +55,10 @@ app.use(
   })
 );
 app.use(csrf);
+app.use(async (req, res, next) => {
+  await prepararDados();
+  next();
+});
 
 // Variáveis disponíveis em todas as views
 app.use((req, res, next) => {

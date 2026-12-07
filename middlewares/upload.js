@@ -1,20 +1,12 @@
-// Upload da imagem da notícia (salva em public/uploads)
-const crypto = require('node:crypto');
+// Recebe a imagem da notícia em memória; quem grava é services/imagens.js
 const multer = require('multer');
-const { uploadsDir } = require('../config/paths');
-
-const TIPOS = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
-
-const storage = multer.diskStorage({
-  destination: uploadsDir,
-  filename: (req, file, cb) => cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${TIPOS[file.mimetype]}`),
-});
+const { EXTENSOES } = require('../services/imagens');
 
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    if (TIPOS[file.mimetype]) return cb(null, true);
+    if (EXTENSOES[file.mimetype]) return cb(null, true);
     cb(new Error('Envie uma imagem JPG, PNG, WEBP ou GIF.'));
   },
 });

@@ -6,10 +6,10 @@ exports.formLogin = (req, res) => {
   res.render('admin/login', { titulo: 'Entrar', erro: null, usuario: '' });
 };
 
-exports.login = (req, res) => {
+exports.login = async (req, res) => {
   const usuario = String(req.body.usuario || '').trim();
   const senha = String(req.body.senha || '');
-  const autenticado = Usuario.autenticar(usuario, senha);
+  const autenticado = await Usuario.autenticar(usuario, senha);
 
   if (!autenticado) {
     return res.status(401).render('admin/login', {

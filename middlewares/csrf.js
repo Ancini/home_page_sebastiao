@@ -17,7 +17,6 @@ function verificarCsrf(req, res, next) {
     esperado.length > 0 &&
     crypto.timingSafeEqual(Buffer.from(enviado), Buffer.from(esperado));
   if (ok) return next();
-  if (req.file) require('node:fs').rm(req.file.path, { force: true }, () => {});
   return res.status(403).render('erro', {
     titulo: 'Sessão expirada',
     mensagem: 'Seu formulário expirou. Volte, recarregue a página e tente novamente.',
