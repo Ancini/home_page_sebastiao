@@ -1,0 +1,70 @@
+<%- include('../partials/cabecalho') %>
+
+<section class="secao secao--tom">
+    <div class="wrap wrap--medio">
+        <a href="/admin" class="voltar">← Voltar ao painel</a>
+        <h1 class="secao__titulo"><%= titulo %></h1>
+
+        <% if (erros.length) { %>
+        <div class="alerta alerta--erro" role="alert">
+            <strong>Confira os campos:</strong>
+            <ul><% erros.forEach((e) => { %><li><%= e %></li><% }) %></ul>
+        </div>
+        <% } %>
+
+        <form action="<%= acao %>" method="post" enctype="multipart/form-data" class="painel-cartao formulario">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <label class="campo">
+                <span>Título</span>
+                <input type="text" name="titulo" value="<%= noticia.titulo %>" maxlength="150" required>
+            </label>
+
+            <label class="campo">
+                <span>Resumo <small>aparece nos cartões e no destaque (até 300 caracteres)</small></span>
+                <textarea name="resumo" rows="2" maxlength="300" required><%= noticia.resumo %></textarea>
+            </label>
+
+            <label class="campo">
+                <span>Texto da notícia <small>deixe uma linha em branco entre os parágrafos</small></span>
+                <textarea name="conteudo" rows="10" required><%= noticia.conteudo %></textarea>
+            </label>
+
+            <div class="formulario__linha">
+                <label class="campo">
+                    <span>Data de publicação</span>
+                    <input type="date" name="publicado_em" value="<%= String(noticia.publicado_em).slice(0, 10) %>" required>
+                </label>
+                <label class="caixa">
+                    <input type="checkbox" name="destaque" <%= noticia.destaque ? 'checked' : '' %>>
+                    <span>Mostrar no carrossel de destaques da página inicial</span>
+                </label>
+            </div>
+
+            <div class="campo">
+                <span>Imagem <small>JPG, PNG, WEBP ou GIF, até 5 MB</small></span>
+                <div class="upload">
+                    <div class="upload__previa" data-previa>
+                        <% if (noticia.imagem) { %><img src="<%= noticia.imagem %>" alt="Imagem atual"><% } else { %><span>Sem imagem</span><% } %>
+                    </div>
+                    <div class="upload__controles">
+                        <input type="file" name="imagem" accept="image/jpeg,image/png,image/webp,image/gif" data-arquivo>
+                        <% if (noticia.imagem) { %>
+                        <label class="caixa caixa--pequena">
+                            <input type="checkbox" name="remover_imagem">
+                            <span>Remover a imagem atual</span>
+                        </label>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <div class="formulario__acoes">
+                <a href="/admin" class="botao botao--contorno">Cancelar</a>
+                <button type="submit" class="botao">Salvar notícia</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<%- include('../partials/rodape') %>

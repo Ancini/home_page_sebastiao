@@ -1,0 +1,17 @@
+<article class="cartao">
+    <a href="/noticias/<%= n.id %>" class="cartao__link">
+        <div class="cartao__imagem">
+            <% if (n.imagem) { %>
+                <img src="<%= n.imagem %>" alt="" loading="lazy">
+            <% } else { %>
+                <div class="sem-imagem"><img src="/img/civico-militar.jpeg" alt=""></div>
+            <% } %>
+        </div>
+        <div class="cartao__corpo">
+            <time datetime="<%= n.publicado_em %>" class="data"><%= formatarData(n.publicado_em) %></time>
+            <h3 class="cartao__titulo"><%= n.titulo %></h3>
+            <p class="cartao__resumo"><%= n.resumo %></p>
+            <span class="cartao__mais">Ler notícia →</span>
+        </div>
+    </a>
+</article>

@@ -1,0 +1,26 @@
+<%- include('../partials/cabecalho') %>
+
+<section class="secao secao--tom">
+    <div class="wrap">
+        <form action="/admin/login" method="post" class="painel-cartao login">
+            <img src="/img/civico-militar.jpeg" alt="" class="login__brasao">
+            <h1 class="login__titulo">Área do administrador</h1>
+            <p class="login__texto">Entre para publicar e gerenciar as notícias do colégio.</p>
+
+            <% if (erro) { %><div class="alerta alerta--erro" role="alert"><%= erro %></div><% } %>
+
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label class="campo">
+                <span>Usuário</span>
+                <input type="text" name="usuario" value="<%= usuario %>" autocomplete="username" required autofocus>
+            </label>
+            <label class="campo">
+                <span>Senha</span>
+                <input type="password" name="senha" autocomplete="current-password" required>
+            </label>
+            <button type="submit" class="botao botao--largo">Entrar</button>
+        </form>
+    </div>
+</section>
+
+<%- include('../partials/rodape') %>

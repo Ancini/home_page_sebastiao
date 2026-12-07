@@ -1,0 +1,40 @@
+<%- include('../partials/cabecalho') %>
+
+<article class="materia">
+    <div class="wrap wrap--estreito">
+        <a href="/noticias" class="voltar">← Todas as notícias</a>
+        <time datetime="<%= noticia.publicado_em %>" class="data"><%= formatarData(noticia.publicado_em) %></time>
+        <h1 class="materia__titulo"><%= noticia.titulo %></h1>
+        <p class="materia__resumo"><%= noticia.resumo %></p>
+        <% if (admin) { %>
+            <a href="/admin/noticias/<%= noticia.id %>/editar" class="botao botao--contorno botao--pequeno">Editar esta notícia</a>
+        <% } %>
+    </div>
+
+    <% if (noticia.imagem) { %>
+    <div class="wrap materia__imagem-wrap">
+        <img src="<%= noticia.imagem %>" alt="" class="materia__imagem">
+    </div>
+    <% } %>
+
+    <div class="wrap wrap--estreito materia__texto">
+        <% noticia.conteudo.split(/\r?\n\s*\r?\n|\r?\n/).filter(p => p.trim()).forEach((p) => { %>
+            <p><%= p %></p>
+        <% }) %>
+    </div>
+</article>
+
+<% if (outras.length) { %>
+<section class="secao secao--tom">
+    <div class="wrap">
+        <h2 class="secao__titulo">Outras notícias</h2>
+        <div class="grade-noticias">
+            <% outras.forEach((n) => { %>
+                <%- include('../partials/cartao-noticia', { n }) %>
+            <% }) %>
+        </div>
+    </div>
+</section>
+<% } %>
+
+<%- include('../partials/rodape') %>

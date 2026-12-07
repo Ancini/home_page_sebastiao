@@ -1,0 +1,33 @@
+<%- include('../partials/cabecalho') %>
+
+<section class="faixa">
+    <div class="wrap">
+        <span class="sobretitulo sobretitulo--claro">CCM Sebastião Paraná</span>
+        <h1 class="faixa__titulo">Notícias</h1>
+        <p class="faixa__texto">Avisos, eventos e acontecimentos do nosso colégio.</p>
+    </div>
+</section>
+
+<section class="secao">
+    <div class="wrap">
+        <% if (itens.length) { %>
+        <div class="grade-noticias">
+            <% itens.forEach((n) => { %>
+                <%- include('../partials/cartao-noticia', { n }) %>
+            <% }) %>
+        </div>
+
+        <% if (totalPaginas > 1) { %>
+        <nav class="paginacao" aria-label="Paginação">
+            <% if (pagina > 1) { %><a href="/noticias?pagina=<%= pagina - 1 %>">← Anteriores</a><% } else { %><span></span><% } %>
+            <span>Página <%= pagina %> de <%= totalPaginas %></span>
+            <% if (pagina < totalPaginas) { %><a href="/noticias?pagina=<%= pagina + 1 %>">Próximas →</a><% } else { %><span></span><% } %>
+        </nav>
+        <% } %>
+        <% } else { %>
+        <p class="vazio">Nenhuma notícia publicada ainda.</p>
+        <% } %>
+    </div>
+</section>
+
+<%- include('../partials/rodape') %>
