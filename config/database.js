@@ -1,10 +1,7 @@
 // Conexão com o banco SQLite (módulo nativo node:sqlite, sem dependências externas)
 const path = require('node:path');
-const fs = require('node:fs');
 const { DatabaseSync } = require('node:sqlite');
-
-const dataDir = path.join(__dirname, '..', 'data');
-fs.mkdirSync(dataDir, { recursive: true });
+const { dataDir } = require('./paths');
 
 const db = new DatabaseSync(path.join(dataDir, 'colegio.db'));
 

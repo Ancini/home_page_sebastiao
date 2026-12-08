@@ -1,19 +1,9 @@
 // Controller do painel: inserir, editar e excluir notícias
-const path = require('node:path');
-const fs = require('node:fs');
 const Noticia = require('../models/Noticia');
-
-const UPLOADS = path.join(__dirname, '..', 'public', 'uploads');
+const imagens = require('../services/imagens');
 
 function hoje() {
   return new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); // AAAA-MM-DD
-}
-
-// Apaga do disco apenas imagens enviadas pelo painel (nunca as de /img)
-function apagarUpload(caminho) {
-  if (!caminho || !caminho.startsWith('/uploads/')) return;
-  const arquivo = path.join(UPLOADS, path.basename(caminho));
-  fs.rm(arquivo, { force: true }, () => {});
 }
 
 function lerFormulario(req) {
@@ -38,26 +28,25 @@ function validar(dados, req) {
   return erros;
 }
 
-exports.index = (req, res) => {
+exports.index = async (req, res) => {
   const mensagem = req.session.mensagem;
   delete req.session.mensagem;
-  res.render('admin/painel', { titulo: 'Painel', noticias: Noticia.listar(), mensagem });
+  res.render('admin/painel', { titulo: 'Painel', noticias: await Noticia.listar(), mensagem });
 };
 
 exports.novo = (req, res) => {
   res.render('admin/form', {
     titulo: 'Nova notícia',
-    noticia: { titulo: '', resumo: '', conteudo: '', imagem: null, destaque: 0, publicado_em: hoje() },
+    noticia: { titulo: '', resumo: '', conteudo: '', imagem: null, destaque: false, publicado_em: hoje() },
     erros: [],
     acao: '/admin/noticias',
   });
 };
 
-exports.criar = (req, res) => {
+exports.criar = async (req, res) => {
   const dados = lerFormulario(req);
   const erros = validar(dados, req);
   if (erros.length) {
-    if (req.file) apagarUpload(`/uploads/${req.file.filename}`);
     return res.status(422).render('admin/form', {
       titulo: 'Nova notícia',
       noticia: { ...dados, imagem: null },
@@ -65,14 +54,14 @@ exports.criar = (req, res) => {
       acao: '/admin/noticias',
     });
   }
-  dados.imagem = req.file ? `/uploads/${req.file.filename}` : null;
-  Noticia.criar(dados);
+  dados.imagem = req.file ? await imagens.salvar(req.file) : null;
+  await Noticia.criar(dados);
   req.session.mensagem = 'Notícia publicada com sucesso.';
   res.redirect('/admin');
 };
 
-exports.editar = (req, res, next) => {
-  const noticia = Noticia.buscarPorId(Number(req.params.id));
+exports.editar = async (req, res, next) => {
+  const noticia = await Noticia.buscarPorId(Number(req.params.id));
   if (!noticia) return next();
   res.render('admin/form', {
     titulo: 'Editar notícia',
@@ -82,14 +71,13 @@ exports.editar = (req, res, next) => {
   });
 };
 
-exports.atualizar = (req, res, next) => {
-  const atual = Noticia.buscarPorId(Number(req.params.id));
+exports.atualizar = async (req, res, next) => {
+  const atual = await Noticia.buscarPorId(Number(req.params.id));
   if (!atual) return next();
 
   const dados = lerFormulario(req);
   const erros = validar(dados, req);
   if (erros.length) {
-    if (req.file) apagarUpload(`/uploads/${req.file.filename}`);
     return res.status(422).render('admin/form', {
       titulo: 'Editar notícia',
       noticia: { ...dados, id: atual.id, imagem: atual.imagem },
@@ -100,23 +88,22 @@ exports.atualizar = (req, res, next) => {
 
   dados.imagem = atual.imagem;
   if (req.file) {
-    dados.imagem = `/uploads/${req.file.filename}`;
-    apagarUpload(atual.imagem);
+    dados.imagem = await imagens.salvar(req.file);
   } else if (req.body.remover_imagem === 'on') {
     dados.imagem = null;
-    apagarUpload(atual.imagem);
   }
 
-  Noticia.atualizar(atual.id, dados);
+  await Noticia.atualizar(atual.id, dados);
+  if (dados.imagem !== atual.imagem) await imagens.apagar(atual.imagem);
   req.session.mensagem = 'Notícia atualizada.';
   res.redirect('/admin');
 };
 
-exports.excluir = (req, res, next) => {
-  const noticia = Noticia.buscarPorId(Number(req.params.id));
+exports.excluir = async (req, res, next) => {
+  const noticia = await Noticia.buscarPorId(Number(req.params.id));
   if (!noticia) return next();
-  Noticia.excluir(noticia.id);
-  apagarUpload(noticia.imagem);
+  await Noticia.excluir(noticia.id);
+  await imagens.apagar(noticia.imagem);
   req.session.mensagem = `Notícia "${noticia.titulo}" excluída.`;
   res.redirect('/admin');
 };
