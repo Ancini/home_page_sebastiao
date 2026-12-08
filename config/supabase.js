@@ -3,8 +3,9 @@
 // e o app usa o banco SQLite local.
 const { createClient } = require('@supabase/supabase-js');
 
-const url = process.env.SUPABASE_URL;
-const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// Aceita a URL copiada com "/rest/v1/" no final ou com espaços sobrando
+const url = (process.env.SUPABASE_URL || '').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+const chave = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
 const supabase = url && chave
   ? createClient(url, chave, { auth: { persistSession: false, autoRefreshToken: false } })
