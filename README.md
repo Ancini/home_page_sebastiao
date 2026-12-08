@@ -85,9 +85,11 @@ O app escolhe sozinho: se `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` estiverem
 O Vercel detecta o `server.js` (que exporta o app Express) sem configuração extra, e serve a
 pasta `public/` pela CDN. Em **Settings → Environment Variables** do projeto, crie:
 
-- `SESSION_SECRET`: um texto longo e aleatório
-- `ADMIN_USER` e `ADMIN_PASSWORD`: o login do painel
 - `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`: do passo acima
+- `ADMIN_USER` e `ADMIN_PASSWORD`: o login do painel
+- `SESSION_SECRET` (opcional): se não existir, a chave da sessão é derivada da service_role
+
+O `vercel.json` já define o framework como Express, então não precisa mudar o Framework Preset.
 
 Depois, faça um novo deploy. **Sem as variáveis do Supabase**, o site funciona no Vercel, mas as
 notícias do painel ficam na pasta temporária `/tmp` e **somem** quando a função reinicia.

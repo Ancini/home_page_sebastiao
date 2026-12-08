@@ -28,8 +28,15 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const producao = process.env.NODE_ENV === 'production';
 
-if (!process.env.SESSION_SECRET) {
+// Chave que assina o cookie da sessão. Ordem: SESSION_SECRET; senão, derivada da chave
+// secreta do Supabase (fixa e secreta); senão, aleatória (o login cai a cada reinício).
+const crypto = require('node:crypto');
+function chaveSessao() {
+  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+  const base = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (base) return crypto.createHmac('sha256', base).update('ccm-sebastiao:sessao').digest('hex');
   console.warn('Aviso: SESSION_SECRET não definido; usando um segredo temporário (o login do admin pode cair).');
+  return crypto.randomBytes(32).toString('hex');
 }
 
 app.set('view engine', 'ejs');
@@ -47,7 +54,7 @@ app.get('/uploads/:arquivo', (req, res, next) => {
 app.use(
   cookieSession({
     name: 'ccm_sessao',
-    keys: [process.env.SESSION_SECRET || require('node:crypto').randomBytes(32).toString('hex')],
+    keys: [chaveSessao()],
     httpOnly: true,
     sameSite: 'lax',
     secure: producao,
